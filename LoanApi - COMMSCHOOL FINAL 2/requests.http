@@ -1,0 +1,82 @@
+### LoanApi manual smoke-test requests.
+### Works with VS Code's "REST Client" extension or any similar tool.
+### Run "Register" and "Login" first, copy the returned token into @userToken / @accountantToken below.
+
+@baseUrl = http://localhost:5080
+@userToken = PASTE_USER_TOKEN_HERE
+@accountantToken = PASTE_ACCOUNTANT_TOKEN_HERE
+
+### Register a new user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "firstName": "Nino",
+  "lastName": "Beridze",
+  "username": "nino.b",
+  "age": 24,
+  "email": "nino@example.com",
+  "monthlyIncome": 1800,
+  "password": "P@ssw0rd!"
+}
+
+### Login as that user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "nino.b",
+  "password": "P@ssw0rd!"
+}
+
+### Login as the seeded Accountant
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "accountant",
+  "password": "Accountant123!"
+}
+
+### Get my own profile (User)
+GET {{baseUrl}}/api/user/1
+Authorization: Bearer {{userToken}}
+
+### Create a loan (User)
+POST {{baseUrl}}/api/loan
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "loanType": "QuickLoan",
+  "amount": 750,
+  "currency": "GEL",
+  "loanPeriodMonths": 6
+}
+
+### List my loans (User)
+GET {{baseUrl}}/api/loan/mine
+Authorization: Bearer {{userToken}}
+
+### List every loan (Accountant)
+GET {{baseUrl}}/api/loan
+Authorization: Bearer {{accountantToken}}
+
+### Approve loan #1 (Accountant)
+PATCH {{baseUrl}}/api/loan/1/status
+Authorization: Bearer {{accountantToken}}
+Content-Type: application/json
+
+{
+  "status": "Approved"
+}
+
+### Block a user for 24 hours (Accountant)
+PATCH {{baseUrl}}/api/user/1/block
+Authorization: Bearer {{accountantToken}}
+Content-Type: application/json
+
+{
+  "isBlocked": true,
+  "blockDurationHours": 24
+}
